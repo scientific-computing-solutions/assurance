@@ -331,7 +331,8 @@ postmvn <- function(ybar, S, sample.n, nsim = 100000) {
     df = nun, ss = Lambdan
   )
 
-  MEAN <- t(sapply(SIG, function(s) rmvnorm(1, ybar, s / sample.n)))
+  MEAN <- lapply(SIG, function(s) rmvnorm(1, ybar, s / sample.n))
+  MEAN <- matrix(unlist(MEAN), nrow = nsim, byrow = TRUE)
 
   COV <- matrix(unlist(SIG), nrow = nsim, byrow = TRUE)
 
@@ -539,7 +540,7 @@ uncorrected.significant <- function(laterSample) {
 
     cov <- (laterSample@study.defn@m1 * trt.cov + laterSample@study.defn@m2 * control.cov) /
       (laterSample@study.defn@m1 + laterSample@study.defn@m2)
-    cov.diag <- sqrt(diag(diag(cov)))
+    cov.diag <- diag(sqrt(diag(cov)), nrow = m)
     cov.inv <- solve(cov.diag)
     test.corr <- cov.inv %*% cov %*% cov.inv
 

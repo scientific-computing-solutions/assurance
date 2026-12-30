@@ -249,7 +249,7 @@ setMethod(
         se <-
           sqrt(study.def@grp1.overdispersion / laterSample@grp1.count +
             study.def@grp2.overdispersion / laterSample@grp2.count)
-        abs(effect) > se * z
+        -effect > se * z
       }
     ) &
       check.hurdle(-expm1(effect), hurdle)
@@ -353,7 +353,7 @@ setMethod(
           {
             z <- qnorm(alpha, lower.tail = FALSE)
             se <- sqrt(fit$cov[2, 2])
-            abs(effect) > z * se
+            -effect > z * se
           }
         ) &
           check.hurdle(-expm1(effect), hurdle)

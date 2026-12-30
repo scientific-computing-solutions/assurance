@@ -37,3 +37,24 @@ test_that("fit.nb matches MASS", {
     tol = 1e-7
   )
 })
+
+
+## grp1 is the treatment arm, so more events in grp1 means harm
+harmful <- new.overdispersedPoisson(1.6, 80, 100, 1.6, 30, 100)
+beneficial <- new.overdispersedPoisson(1.6, 30, 100, 1.6, 80, 100)
+
+test_that("overdispersed Poisson does not count harm as success", {
+  set.seed(1)
+  later <- new.overdispersedPoissonStudy(1, 228, 228, 1.6, 1.6,
+    significance = 0.05
+  )
+  expect_lt(assurance(harmful, later, 2000), 0.01)
+  expect_gt(assurance(beneficial, later, 2000), 0.9)
+})
+
+test_that("negative binomial does not count harm as success", {
+  set.seed(1)
+  later <- new.negativeBinomialStudy(1, 228, 228, 1.6, significance = 0.05)
+  expect_lt(assurance(harmful, later, 500), 0.01)
+  expect_gt(assurance(beneficial, later, 500), 0.9)
+})

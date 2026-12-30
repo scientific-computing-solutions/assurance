@@ -234,11 +234,11 @@ setMethod(
 
 .chiTest <- function(event.1, size.1, event.2, size.2, alpha, hurdle,
                      flip.direction) {
-  d <- ifelse(flip.direction * event.1 > flip.direction * event.2,
-    1, 0
-  )
   p.1 <- event.1 / size.1
   p.2 <- event.2 / size.2
+  d <- ifelse(flip.direction * p.1 > flip.direction * p.2,
+    1, 0
+  )
 
   check.significance(
     alpha,

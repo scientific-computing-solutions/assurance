@@ -13,3 +13,24 @@ test_that("sample size is right", {
   sample <- samplePosterior(fred, nsim)
   expect_equal(length(sample), nsim)
 })
+
+
+chisq_result <- function(endpoint, size1, size2, count1, count2) {
+  study <- new.binomialStudy(
+    study.size(grp1.size = size1, grp2.size = size2),
+    endpoint, "chisq",
+    significance = 0.05
+  )
+  testLater(new("binomialLater",
+    grp1.count = count1, grp2.count = count2, study.defn = study
+  ))
+}
+
+test_that("chi-square direction uses proportions with unequal arms", {
+  ## cure: grp1 should have the higher proportion
+  expect_false(chisq_result("cure", 300, 100, 90, 50))
+  expect_true(chisq_result("cure", 100, 300, 50, 90))
+  ## mortality: grp1 should have the lower proportion
+  expect_true(chisq_result("mortality", 300, 100, 90, 50))
+  expect_false(chisq_result("mortality", 100, 300, 50, 90))
+})

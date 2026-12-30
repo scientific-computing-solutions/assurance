@@ -128,14 +128,18 @@ setMethod(
 )
 
 
+## smallest number of successes that achieves the required response rate.
+## The tolerance stops rounding error (0.07 * 100 > 7) inflating the answer.
+required.successes <- function(study) {
+  ceiling(study@rate * study@size@size - 1e-8)
+}
+
+
 setMethod(
   "testLater",
   signature(laterSample = "singleArmLater"),
   function(laterSample) {
-    rate <- laterSample@study.defn@rate
-    size <- laterSample@study.defn@size@size
-    wanted <- ceiling(rate * size)
-    laterSample@success.count >= wanted
+    laterSample@success.count >= required.successes(laterSample@study.defn)
   }
 )
 
@@ -147,9 +151,8 @@ setMethod(
     laterStudy = "oneArmResponseRate"
   ),
   function(posteriorSample, laterStudy) {
-    rate <- laterStudy@rate
     size <- laterStudy@size@size
-    wanted <- ceiling(rate * size)
+    wanted <- required.successes(laterStudy)
     pbinom(size - wanted, size,
       1 - posteriorSample@cure.probability,
       lower.tail = TRUE
@@ -165,9 +168,8 @@ setMethod(
     nsim = "missing"
   ),
   function(earlyStudy, laterStudy, nsim) {
-    rate <- laterStudy@rate
     size <- laterStudy@size@size
-    wanted <- ceiling(rate * size)
+    wanted <- required.successes(laterStudy)
     k <- seq(wanted, size)
     bin.coeffs <- lchoose(size, k)
     top <- lbeta(

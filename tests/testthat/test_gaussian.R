@@ -52,3 +52,24 @@ test_that("different sd sampling works", {
   expect_equal(length(sample@grp1.sigma2), nsim)
   expect_equal(length(sample@grp2.sigma2), nsim)
 })
+
+
+test_that("multiple endpoints works with a single endpoint", {
+  set.seed(1)
+  ## sums of squares for 100 patients and unit variance
+  initial <- new.mult.gaussian(
+    ss.mat1 = matrix(99), ss.mat2 = matrix(99),
+    mu1 = 0, mu2 = 0.3, m1 = 100, m2 = 100
+  )
+  later <- new.twoArm(
+    size = study.size(grp1.size = 250, grp2.size = 250),
+    significance = 0.05, m1 = 100, m2 = 100
+  )
+  result <- assurance.multiple.endpoints(initial, later, 5000)
+
+  expect_length(result$NoAdjustment.Each, 1)
+  ## Phi((0.3 - 1.96 * sqrt(2 / 250)) / sqrt(2 / 100 + 2 / 250))
+  expect_equal(result$NoAdjustment.Each, 0.772, tolerance = 0.03)
+  expect_equal(result$NoAdjustment.AtLeastOne, result$NoAdjustment.Each)
+  expect_equal(result$NoAdjustment.All, result$NoAdjustment.Each)
+})
