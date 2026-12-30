@@ -58,3 +58,41 @@ test_that("negative binomial does not count harm as success", {
   expect_lt(assurance(harmful, later, 500), 0.01)
   expect_gt(assurance(beneficial, later, 500), 0.9)
 })
+
+
+## test one simulated trial with the given true event rates; a rate of 1e-12
+## means that the group has no events
+trial_result <- function(rate1, rate2, ...) {
+  later <- new.negativeBinomialStudy(1, 20, 20, 1, ...)
+  testLater(new("negativeBinomialLater",
+    rates = new("poissonRates", grp1.rate = rate1, grp2.rate = rate2),
+    study.defn = later
+  ))
+}
+none <- 1e-12
+
+test_that("negative binomial trial with no events on control fails", {
+  set.seed(1)
+  expect_false(trial_result(5, none, significance = 0.05))
+  expect_false(trial_result(5, none, hurdle = 0.2))
+})
+
+test_that("negative binomial trial with no events on treatment", {
+  set.seed(1)
+  ## no Wald test is possible, so significance cannot be shown
+  expect_false(trial_result(none, 5, significance = 0.05))
+  expect_false(trial_result(none, 5, significance = 0.05, hurdle = 0.2))
+  ## but the observed rate reduction is 100%
+  expect_true(trial_result(none, 5, hurdle = 0.2))
+})
+
+test_that("negative binomial trial with no events at all fails", {
+  set.seed(1)
+  expect_false(trial_result(none, none, significance = 0.05))
+  expect_false(trial_result(none, none, hurdle = 0.2))
+})
+
+test_that("fit.nb rejects a group with no events", {
+  expect_error(fit.nb(c(1, 2, 0), c(0, 0, 0), 1), "at least one event")
+  expect_error(fit.nb(c(0, 0, 0), c(1, 2, 0), 1), "at least one event")
+})

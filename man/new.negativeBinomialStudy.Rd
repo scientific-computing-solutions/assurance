@@ -39,6 +39,12 @@ each simulated study, so this is much slower than
 1 (treatment). At least one of \code{significance} and \code{hurdle} must be
 given.
 }
+\details{
+The model cannot be fitted to a simulated study in which a group has no
+events. Such a study counts as a failure, except that if only the treatment
+group has no events and \code{significance} is not given, the observed rate
+reduction is 100% and is compared with \code{hurdle}.
+}
 \examples{
 new.negativeBinomialStudy(
   duration = 1, grp1.size = 200, grp2.size = 200,

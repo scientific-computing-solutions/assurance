@@ -325,6 +325,11 @@ setClass("negativeBinomialStudy",
 ##' 1 (treatment). At least one of \code{significance} and \code{hurdle} must be
 ##' given.
 ##'
+##' The model cannot be fitted to a simulated study in which a group has no
+##' events. Such a study counts as a failure, except that if only the treatment
+##' group has no events and \code{significance} is not given, the observed rate
+##' reduction is 100% and is compared with \code{hurdle}.
+##'
 ##' @param duration Follow-up per patient, in the same time units as the initial
 ##'   time at risk.
 ##' @param grp1.size,grp2.size Number of patients in the treatment and control
@@ -414,6 +419,12 @@ setMethod(
           grp2.size,
           fuzz.2 * column[[2]] * duration
         )
+        ## the model cannot be fitted if a group has no events, so
+        ## significance cannot be shown. Without a significance test, events
+        ## on control only are a 100% observed rate reduction.
+        if (sum(count.1) == 0 || sum(count.2) == 0) {
+          return(is.na(alpha) && sum(count.2) > 0 && check.hurdle(1, hurdle))
+        }
         fit <- fit.nb(count.2, count.1, duration)
         effect <- fit$par[[2]]
         check.significance(

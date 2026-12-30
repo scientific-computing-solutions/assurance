@@ -79,6 +79,12 @@ check.hurdle <- function(values, possible.hurdle) {
 ##' @param testEvents count of events for each patient on active
 ##' @param duration duration of trial
 fit.nb <- function(comparatorEvents, testEvents, duration) {
+  ## the rate ratio is not finite if a group has no events (and the search for
+  ## the dispersion never ends if neither group has any)
+  if (sum(comparatorEvents) == 0 || sum(testEvents) == 0) {
+    stop("cannot fit: each group needs at least one event")
+  }
+
   ## can get the treatment effect on rate exactly
   meanIntercept <- log(mean(comparatorEvents) / duration)
   meanTest <- log(mean(testEvents) / duration) - meanIntercept
