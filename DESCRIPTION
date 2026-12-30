@@ -23,9 +23,8 @@ Imports:
     MCMCpack,
     grDevices,
     methods,
-    stats,
-    Rcpp (>= 1.0.10)
-LinkingTo: Rcpp
+    stats
+LinkingTo: cpp11
 Suggests:
     testthat,
     MASS,
@@ -34,7 +33,6 @@ VignetteBuilder: knitr
 URL: https://github.com/scientific-computing-solutions/assurance
 Encoding: UTF-8
 Collate:
-    'RcppExports.R'
     'assurance-package.R'
     'studies.R'
     'internal.R'
@@ -42,6 +40,7 @@ Collate:
     'assuranceTable.R'
     'binomial.R'
     'count.R'
+    'cpp11.R'
     'gaussian.R'
     'single.arm.R'
     'survival.R'

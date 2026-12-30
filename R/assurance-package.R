@@ -108,7 +108,6 @@ NULL
 #' @importFrom grDevices nclass.FD nclass.Sturges nclass.scott
 #' @importFrom stats pbinom pnorm qchisq qnorm qt rbeta rbinom rchisq rgamma
 #'   rnorm rpois var
-#' @importFrom Rcpp sourceCpp
 #' @useDynLib assurance, .registration=TRUE
 NULL
 

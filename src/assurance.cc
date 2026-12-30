@@ -3,14 +3,24 @@
 // The regression coefficients are known in closed form (see fit.nb), so only
 // the dispersion parameter is found numerically.
 
-#include <Rcpp.h>
+#include <cpp11.hpp>
 
 #include <cmath>
 #include <stdexcept>
+#include <vector>
 
 #include "optimize.h"
 
 namespace {
+
+std::vector<double> exponential(const cpp11::doubles& x) {
+  std::vector<double> result;
+  result.reserve(x.size());
+  for (const double value : x) {
+    result.push_back(std::exp(value));
+  }
+  return result;
+}
 
 // Second derivatives of the log-likelihood with respect to the log rate. The
 // information matrix needs only their sum over all patients and their sum over
@@ -22,12 +32,12 @@ struct Hessian {
 
 class NegBinData {
  public:
-  NegBinData(const Rcpp::NumericVector& count, const Rcpp::NumericVector& flag,
-             const Rcpp::NumericVector& log_lambda, double duration)
+  NegBinData(const cpp11::doubles& count, const cpp11::doubles& flag,
+             const cpp11::doubles& log_lambda, double duration)
       : count_(count),
         flag_(flag),
         log_lambda_(log_lambda),
-        lambda_(Rcpp::exp(log_lambda)),
+        lambda_(exponential(log_lambda)),
         duration_(duration) {
     if (count_.size() != flag_.size()) {
       throw std::invalid_argument("count and flag mismatch");
@@ -90,16 +100,17 @@ class NegBinData {
   }
 
   // Covariance matrix of the intercept and treatment effect.
-  [[nodiscard]] Rcpp::NumericMatrix covariance(double epsilon) const {
+  [[nodiscard]] cpp11::writable::doubles_matrix<> covariance(double epsilon) const {
     const Hessian summed = hessian(1 / epsilon);
     const double t1 = -summed.all;
     const double t2 = -summed.treated;
     const double inverse_det = 1 / (t2 * (t1 - t2));
 
-    Rcpp::NumericMatrix res(2, 2);
+    cpp11::writable::doubles_matrix<> res(2, 2);
     res(0, 0) = t2 * inverse_det;
     res(1, 1) = t1 * inverse_det;
-    res(0, 1) = res(1, 0) = -t2 * inverse_det;
+    res(0, 1) = -t2 * inverse_det;
+    res(1, 0) = -t2 * inverse_det;
     return res;
   }
 
@@ -125,27 +136,28 @@ class NegBinData {
     return summed;
   }
 
-  const Rcpp::NumericVector count_;
-  const Rcpp::NumericVector flag_;
-  const Rcpp::NumericVector log_lambda_;
-  const Rcpp::NumericVector lambda_;
+  const cpp11::doubles count_;
+  const cpp11::doubles flag_;
+  const cpp11::doubles log_lambda_;
+  const std::vector<double> lambda_;
   const double duration_;
 };
 
 }  // namespace
 
-// [[Rcpp::export]]
-Rcpp::List fitNegBinData(Rcpp::NumericVector coeff, Rcpp::NumericVector count,
-                         Rcpp::NumericVector flag,
-                         Rcpp::NumericVector log_lambda, double duration) {
+[[cpp11::register]]
+cpp11::list fitNegBinData(cpp11::doubles coeff, cpp11::doubles count,
+                          cpp11::doubles flag, cpp11::doubles log_lambda,
+                          double duration) {
+  using namespace cpp11::literals;
+
   const NegBinData data(count, flag, log_lambda, duration);
   if (coeff.size() != 1) {
     throw std::invalid_argument("Bad size for coefficients.");
   }
 
-  Rcpp::NumericVector par(Rcpp::clone(coeff));
-  par[0] = data.best_dispersion(par[0]);
+  cpp11::writable::doubles par{data.best_dispersion(coeff[0])};
 
-  return Rcpp::List::create(Rcpp::Named("par") = par,
-                            Rcpp::Named("cov") = data.covariance(par[0]));
+  return cpp11::writable::list(
+      {"par"_nm = par, "cov"_nm = data.covariance(par[0])});
 }

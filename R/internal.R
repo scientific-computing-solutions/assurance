@@ -83,8 +83,8 @@ fit.nb <- function(comparatorEvents, testEvents, duration) {
   meanIntercept <- log(mean(comparatorEvents) / duration)
   meanTest <- log(mean(testEvents) / duration) - meanIntercept
 
-  ## wrap up everything for C++ code
-  count <- c(comparatorEvents, testEvents)
+  ## wrap up everything for C++ code, which requires doubles
+  count <- as.double(c(comparatorEvents, testEvents))
   flag <- c(
     rep(0, length(comparatorEvents)),
     rep(1, length(testEvents))
