@@ -21,12 +21,19 @@ existing study.}
 \item{m2}{The number of observations from which \code{x2} successes were
 observed}
 }
+\value{
+An object holding the initial data. Group 1 is the treatment group
+and group 2 the control group.
+}
 \description{
 Creates an object representing results of initial study.
 }
 \examples{
 
-bin.data <- new.binomial(x1=18, m1=20, x2=15, m2=20)
+bin.data <- new.binomial(x1 = 18, m1 = 20, x2 = 15, m2 = 20)
+}
+\seealso{
+\code{\link{new.binomialStudy}} for the later study.
 }
 \author{
 Paul Metcalfe

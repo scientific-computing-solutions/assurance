@@ -13,7 +13,10 @@ assuranceTable(earlyStudy, laterStudy, nsim, ...)
 
 \item{nsim}{Number of simulations of later trial}
 
-\item{...}{Miscellaneous other arguments}
+\item{...}{Arguments controlling the intervals: \code{breaks} (a vector of
+break points, a number of intervals, a function, or one of
+\code{"Sturges"}, \code{"Scott"} or \code{"FD"}) or \code{nclass}, as for
+\code{\link[graphics]{hist}}.}
 }
 \value{
 Returns a data frame with
@@ -31,13 +34,23 @@ later study.  May have NaN value if no simulations fall in given interval.}
 \description{
 Tabulate assurance results for presentation.
 }
+\details{
+The treatment effect that defines the intervals is: the difference in means
+(Gaussian); \code{p1 - p2} (binomial); the hazard ratio (time-to-event); the
+relative rate reduction \code{1 - rate1 / rate2} (counts); or the response
+rate (single arm). Multiple endpoints are not supported.
+}
 \examples{
 
-  initial.data <- new.gaussian(delta.mu=6, sd1=10, sd2=20, m1=50, m2=20)
-  later.study <- new.twoArm(size=study.size(grp1.size=100,
-                                            grp2.size=200),
-			    significance=0.05)
-  assuranceTable(initial.data, later.study, 100000)
+initial.data <- new.gaussian(delta.mu = 6, sd1 = 10, sd2 = 20, m1 = 50, m2 = 20)
+later.study <- new.twoArm(
+  size = study.size(
+    grp1.size = 100,
+    grp2.size = 200
+  ),
+  significance = 0.05
+)
+assuranceTable(initial.data, later.study, 100000)
 }
 \author{
 Paul Metcalfe

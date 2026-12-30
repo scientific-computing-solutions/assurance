@@ -9,7 +9,6 @@
 \alias{gaussianDifferentSDParameters}
 \alias{length}
 \alias{length-method}
-\alias{testLater}
 \alias{assert}
 \alias{is.wholenumber}
 \alias{is.positive}

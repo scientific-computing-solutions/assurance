@@ -44,6 +44,19 @@ setClass("singleArmInitialData",
   }
 )
 
+##' Initial data for a single-arm response rate
+##'
+##' The prior for the response rate is a beta distribution, by default Jeffreys'
+##' prior.
+##'
+##' @param num.success Number of responders in the initial study.
+##' @param total.num Number of patients in the initial study.
+##' @param shape1,shape2 Parameters of the beta prior.
+##' @return An object holding the initial data.
+##' @seealso \code{\link{new.oneArmResponseRate}} for the later study.
+##' @examples
+##' initial.data <- new.singleArm(15, 30)
+##' assurance(initial.data, new.oneArmResponseRate(100, 0.43))
 ##' @export new.singleArm
 new.singleArm <- function(num.success, total.num, shape1 = 0.5, shape2 = 0.5) {
   shape1 <- num.success + shape1

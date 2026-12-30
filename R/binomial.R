@@ -141,7 +141,35 @@ setClass("binomialStudy",
 )
 
 
-##' make a binomial study
+##' Define a later binomial study
+##'
+##' Group 1 is the treatment group and group 2 the control group.
+##'
+##' Superiority methods are \code{"normal"} and \code{"chisq"}. Give
+##' \code{significance}, \code{hurdle} or both; do not give \code{margin}.
+##'
+##' Non-inferiority methods are \code{"wald"} (Wald), \code{"bl"} (Brown and Li's
+##' Jeffreys method) and \code{"ac"} (Agresti and Caffo). Give \code{significance}
+##' and \code{margin}; do not give \code{hurdle}. These compare a confidence limit
+##' for \code{p1 - p2} with the margin.
+##'
+##' @param size Study size, from \code{\link{study.size}}.
+##' @param endpoint \code{"cure"} if a higher proportion is better, or
+##'   \code{"mortality"} if a lower one is.
+##' @param method Analysis method, as described above.
+##' @param significance Two-sided significance level.
+##' @param hurdle For superiority, the value that the observed improvement must
+##'   exceed: \code{p1 - p2} for \code{"cure"}, \code{p2 - p1} for
+##'   \code{"mortality"}.
+##' @param margin Non-inferiority margin for \code{p1 - p2}. For \code{"cure"} the
+##'   lower confidence limit must exceed it (typically a negative value); for
+##'   \code{"mortality"} the upper limit must be below it (typically positive).
+##' @return An object of class \code{binomialStudy}.
+##' @seealso \code{\link{new.binomial}} for the initial data.
+##' @examples
+##' size <- study.size(total.size = 400)
+##' new.binomialStudy(size, "cure", "normal", significance = 0.05)
+##' new.binomialStudy(size, "mortality", "wald", significance = 0.05, margin = 0.1)
 ##' @export new.binomialStudy
 new.binomialStudy <- function(size,
                               endpoint = c("cure", "mortality"),

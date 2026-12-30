@@ -7,7 +7,7 @@
 #'
 #' @aliases assurance-internal.Rd gaussianCommonSDParameters-class
 #' gaussianCommonSDParameters gaussianDifferentSDParameters-class
-#' gaussianDifferentSDParameters length length-method testLater
+#' gaussianDifferentSDParameters length length-method
 #' @keywords internal
 #' @name internal
 NULL
@@ -34,7 +34,7 @@ NULL
 #'
 #' @param earlyStudy Data defining the initial study.
 #' @param laterStudy Information about the later study.
-#' @param nsim Number of Monte-Carlo simulations (maybe unnecessary).
+#' @param nsim Number of Monte-Carlo simulations.
 #' @param posteriorSample A sample from our posterior distribution.
 #' @param laterSample Simulations of the later trial.
 #' @return \code{assurance.multiple.endpoints} returns a list of items:
@@ -104,7 +104,10 @@ NULL
 #' K. J. Carroll, On the use and utility of the Weibull model in the analysis
 #' of survival data, Controlled Clinical Trials, 24, 682 - 701, 2003
 #' @keywords design
-#' @import methods stats4
+#' @import methods
+#' @importFrom grDevices nclass.FD nclass.Sturges nclass.scott
+#' @importFrom stats pbinom pnorm qchisq qnorm qt rbeta rbinom rchisq rgamma
+#'   rnorm rpois var
 #' @importFrom Rcpp sourceCpp
 #' @useDynLib assurance, .registration=TRUE
 NULL
@@ -131,7 +134,9 @@ NULL
 #' @aliases assurance samplePosterior sampleLater testLater sampleAndTestLater
 #' @param earlyStudy Data defining the initial study.
 #' @param laterStudy Information about the later study.
-#' @param nsim Number of Monte-Carlo simulations (maybe unnecessary).
+#' @param nsim Number of Monte-Carlo simulations. Omit it for an exact
+#' calculation, which is available for time-to-event data with a
+#' \code{\link{new.twoArm}} study and for single-arm response rates.
 #' @param posteriorSample A sample from our posterior distribution.
 #' @param laterSample Simulations of the later trial.
 #' @return \code{assurance} returns a scalar; the calculated assurance.
@@ -195,6 +200,9 @@ NULL
 #' existing study.
 #' @param m2 The number of observations from which \code{x2} successes were
 #' observed
+#' @return An object holding the initial data. Group 1 is the treatment group
+#' and group 2 the control group.
+#' @seealso \code{\link{new.binomialStudy}} for the later study.
 #' @author Paul Metcalfe
 #' @examples
 #'

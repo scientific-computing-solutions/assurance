@@ -8,7 +8,7 @@
 
 \item{laterStudy}{Information about the later study.}
 
-\item{nsim}{Number of Monte-Carlo simulations (maybe unnecessary).}
+\item{nsim}{Number of Monte-Carlo simulations.}
 
 \item{posteriorSample}{A sample from our posterior distribution.}
 

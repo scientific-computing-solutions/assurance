@@ -21,8 +21,9 @@ License: GPL (>=2)
 Imports:
     mvtnorm,
     MCMCpack,
+    grDevices,
     methods,
-    stats4,
+    stats,
     Rcpp (>= 1.0.10)
 LinkingTo: Rcpp
 Suggests:

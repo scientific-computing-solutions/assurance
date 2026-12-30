@@ -6,6 +6,17 @@
 \usage{
 findBreaks(x, breaks = "Sturges", nclass = NULL)
 }
-\description{
-Find good break points
+\arguments{
+\item{x}{Values to be divided into intervals.}
+
+\item{breaks}{Break points, number of intervals, function or algorithm name.}
+
+\item{nclass}{Number of intervals, if \code{breaks} is not given.}
 }
+\value{
+A strictly increasing vector of break points.
+}
+\description{
+Adapted from \code{\link[graphics]{hist}}.
+}
+\keyword{internal}

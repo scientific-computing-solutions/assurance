@@ -37,6 +37,26 @@ setClass("twoWayStudySize",
   }
 )
 
+##' Size of a two-group study
+##'
+##' Specify the size of each group. Give exactly one of: \code{total.size};
+##' \code{grp1.size} alone; or both \code{grp1.size} and \code{grp2.size}.
+##'
+##' What "size" counts depends on the endpoint: patients for Gaussian, binomial and
+##' count endpoints, and events for time-to-event endpoints. Which group is the
+##' treatment group also depends on the endpoint; see the function that creates the
+##' initial data.
+##'
+##' @param total.size Total size, split equally between the groups. Must be a
+##'   positive even number.
+##' @param grp1.size Size of group 1. If \code{grp2.size} is not given, both groups
+##'   have this size.
+##' @param grp2.size Size of group 2.
+##' @return An object of class \code{twoWayStudySize}.
+##' @examples
+##' study.size(total.size = 200)
+##' study.size(grp1.size = 100)
+##' study.size(grp1.size = 100, grp2.size = 200)
 ##' @export
 study.size <- function(total.size = NULL, grp1.size = NULL, grp2.size = NULL) {
   # get the study sizing

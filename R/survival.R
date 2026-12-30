@@ -24,6 +24,26 @@ setMethod(
 )
 
 
+##' Initial data for a time-to-event endpoint
+##'
+##' The log hazard ratio is taken to be Gaussian with variance
+##' \code{1 / x1 + 1 / x2}. A hazard ratio below 1 favours treatment.
+##'
+##' With a later study from \code{\link{new.twoArm}}, \code{\link{assurance}} is
+##' calculated exactly if \code{nsim} is omitted.
+##'
+##' \code{\link{assuranceTable}} reports intervals of the hazard ratio, although the
+##' later study's \code{hurdle} is a log hazard ratio.
+##'
+##' @aliases new.survival assurance,hazardInitialData,twoArm,missing-method
+##'   length,hazardRatios-method
+##' @param hazard.ratio Observed hazard ratio, treatment relative to control.
+##' @param x1,x2 Number of events in each group of the initial study.
+##' @return An object holding the initial data.
+##' @examples
+##' initial.data <- new.survival(hazard.ratio = 0.8, x1 = 100, x2 = 100)
+##' later.study <- new.twoArm(study.size(total.size = 400), significance = 0.05)
+##' assurance(initial.data, later.study)
 ##' @export new.survival
 new.survival <- function(hazard.ratio, x1, x2) {
   new("hazardInitialData",

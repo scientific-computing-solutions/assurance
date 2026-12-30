@@ -72,6 +72,24 @@ setClass(
 )
 
 
+##' Require some of several later studies to succeed
+##'
+##' Combines later studies so that success means that a given number of them
+##' succeed. The studies are simulated independently for each sample from the
+##' posterior distribution. If instead all studies must succeed, a plain list of
+##' studies can be passed to \code{\link{assurance}}.
+##'
+##' @param required.success Number of studies that must succeed, between 0 and the
+##'   number of studies.
+##' @param studies List of later studies, each suitable for the initial data.
+##' @param at.least If \code{TRUE}, at least \code{required.success} studies must
+##'   succeed; if \code{FALSE}, exactly that number.
+##' @return An object of class \code{generalLaterStudy}.
+##' @examples
+##' initial.data <- new.gaussian(delta.mu = 6, sd = 10, m1 = 50, m2 = 50)
+##' study <- new.twoArm(study.size(total.size = 200), significance = 0.05)
+##' both <- new.generalLaterStudy(1, list(study, study), at.least = TRUE)
+##' assurance(initial.data, both, 10000)
 ##' @export new.generalLaterStudy
 new.generalLaterStudy <- function(required.success, studies, at.least = F) {
   stopifnot(required.success >= 0)
@@ -227,6 +245,51 @@ setClass("twoArm",
 )
 
 
+##' Define a later two-group study
+##'
+##' Defines a later study with a Gaussian or time-to-event endpoint. For binomial
+##' and count endpoints use \code{\link{new.binomialStudy}},
+##' \code{\link{new.overdispersedPoissonStudy}} or
+##' \code{\link{new.negativeBinomialStudy}}.
+##'
+##' At least one of \code{significance} and \code{hurdle} must be given. If both are
+##' given, a simulated study succeeds only if it meets both.
+##'
+##' For a Gaussian endpoint, success means a positive difference: the observed
+##' difference must be significantly greater than zero, and greater than
+##' \code{hurdle}.
+##'
+##' For a time-to-event endpoint, success means a reduced hazard: the observed log
+##' hazard ratio must be significantly less than zero, and less than
+##' \code{hurdle}. The hurdle is on the log scale, for example \code{log(0.8)}.
+##'
+##' For multiple Gaussian endpoints (see \code{\link{new.mult.gaussian}}),
+##' \code{significance} must be given, as must \code{m1} and \code{m2}. There a
+##' \code{hurdle} is compared with the treatment difference sampled from the
+##' posterior distribution, not with the difference observed in the simulated study
+##' as for the other endpoints.
+##'
+##' @param size Study size, from \code{\link{study.size}}: patients for Gaussian
+##'   endpoints, events for time-to-event endpoints.
+##' @param significance Two-sided significance level. Only results in the
+##'   favourable direction count as success, so the one-sided level is
+##'   \code{significance / 2}.
+##' @param hurdle Value that the observed effect must beat, as described above. For
+##'   multiple endpoints, a vector with one value per endpoint.
+##' @param test.me Test applied to multiple endpoints. The only supported value is
+##'   \code{"Uncorrected.Significant"}, which makes no multiplicity adjustment.
+##'   Ignored for single endpoints.
+##' @param m1,m2 Used only for multiple endpoints, to weight the covariance matrices
+##'   of the two groups. The test variance corresponds to unequal group covariances
+##'   when these are the control (\code{m1}) and treatment (\code{m2}) group sizes
+##'   of the \emph{later} study. Only their ratio matters. They are not checked
+##'   against \code{size}.
+##' @return An object of class \code{twoArm}.
+##' @seealso \code{\link{assurance}}
+##' @examples
+##' size <- study.size(total.size = 400)
+##' new.twoArm(size, significance = 0.05)
+##' new.twoArm(size, significance = 0.05, hurdle = 2)
 ##' @export new.twoArm
 new.twoArm <- function(size, significance = NULL, hurdle = NULL,
                        test.me = "Uncorrected.Significant", m1 = NULL, m2 = NULL) {
@@ -268,6 +331,16 @@ setClass("oneArmResponseRate",
 )
 
 
+##' Define a later single-arm response rate study
+##'
+##' The study succeeds if the observed response rate is at least \code{rate}.
+##'
+##' @param size Number of patients.
+##' @param rate Response rate to be achieved, between 0 and 1.
+##' @return An object of class \code{oneArmResponseRate}.
+##' @seealso \code{\link{new.singleArm}} for the initial data.
+##' @examples
+##' new.oneArmResponseRate(size = 100, rate = 0.43)
 ##' @export new.oneArmResponseRate
 new.oneArmResponseRate <- function(size, rate) {
   new("oneArmResponseRate",

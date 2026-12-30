@@ -12,7 +12,9 @@
 
 \item{laterStudy}{Information about the later study.}
 
-\item{nsim}{Number of Monte-Carlo simulations (maybe unnecessary).}
+\item{nsim}{Number of Monte-Carlo simulations. Omit it for an exact
+calculation, which is available for time-to-event data with a
+\code{\link{new.twoArm}} study and for single-arm response rates.}
 
 \item{posteriorSample}{A sample from our posterior distribution.}
 
@@ -51,22 +53,26 @@ success can be directly determined.
 \examples{
 
 count.data <-
-  new.overdispersedPoisson(grp1.count=27,
-                           grp1.overdispersion=1.6,
-                           grp1.time.at.risk=97,
-                           grp2.count=56,
-                           grp2.overdispersion=1.6,
-                           grp2.time.at.risk=82)
+  new.overdispersedPoisson(
+    grp1.count = 27,
+    grp1.overdispersion = 1.6,
+    grp1.time.at.risk = 97,
+    grp2.count = 56,
+    grp2.overdispersion = 1.6,
+    grp2.time.at.risk = 82
+  )
 
 later.study <-
-  new.overdispersedPoissonStudy(duration=56./52,
-                                grp1.size=228,
-                                grp2.size=228,
-                                grp1.overdispersion=1.6,
-                                grp2.overdispersion=1.6,
-                                significance=0.04)
+  new.overdispersedPoissonStudy(
+    duration = 56. / 52,
+    grp1.size = 228,
+    grp2.size = 228,
+    grp1.overdispersion = 1.6,
+    grp2.overdispersion = 1.6,
+    significance = 0.04
+  )
 
-assurance(count.data, later.study, nsim=100000)
+assurance(count.data, later.study, nsim = 100000)
 }
 \author{
 Paul Metcalfe

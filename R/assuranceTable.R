@@ -3,6 +3,14 @@ NULL
 
 
 ##' Find good break points
+##'
+##' Adapted from \code{\link[graphics]{hist}}.
+##'
+##' @param x Values to be divided into intervals.
+##' @param breaks Break points, number of intervals, function or algorithm name.
+##' @param nclass Number of intervals, if \code{breaks} is not given.
+##' @return A strictly increasing vector of break points.
+##' @keywords internal
 findBreaks <- function(x, breaks = "Sturges", nclass = NULL) {
   use.br <- !missing(breaks)
   if (use.br) {
@@ -55,11 +63,19 @@ findBreaks <- function(x, breaks = "Sturges", nclass = NULL) {
 #'
 #' Tabulate assurance results for presentation.
 #'
+#' The treatment effect that defines the intervals is: the difference in means
+#' (Gaussian); \code{p1 - p2} (binomial); the hazard ratio (time-to-event); the
+#' relative rate reduction \code{1 - rate1 / rate2} (counts); or the response
+#' rate (single arm). Multiple endpoints are not supported.
+#'
 #'
 #' @param earlyStudy Data defining the initial study
 #' @param laterStudy Data defining the later study
 #' @param nsim Number of simulations of later trial
-#' @param ... Miscellaneous other arguments
+#' @param ... Arguments controlling the intervals: \code{breaks} (a vector of
+#' break points, a number of intervals, a function, or one of
+#' \code{"Sturges"}, \code{"Scott"} or \code{"FD"}) or \code{nclass}, as for
+#' \code{\link[graphics]{hist}}.
 #' @return Returns a data frame with
 #'
 #' \item{low}{Lower interval bounds.}

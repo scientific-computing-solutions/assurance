@@ -55,7 +55,28 @@ setMethod(
   }
 )
 
-## here's the factory function
+##' Initial data for a count endpoint
+##'
+##' Records event counts from the initial study, where group 1 is the treatment
+##' group and group 2 the control group. A lower event rate favours treatment.
+##'
+##' The posterior distribution of each rate is gamma with shape
+##' \code{count / overdispersion} and rate \code{time.at.risk / overdispersion}, so
+##' each count must be greater than zero.
+##'
+##' @aliases new.overdispersedPoisson length,poissonRates-method
+##' @param grp1.overdispersion,grp2.overdispersion Quasi-Poisson overdispersion: the
+##'   ratio of the variance of a count to its mean.
+##' @param grp1.count,grp2.count Total number of events in each group.
+##' @param grp1.time.at.risk,grp2.time.at.risk Total time at risk in each group.
+##' @return An object holding the initial data.
+##' @seealso \code{\link{new.overdispersedPoissonStudy}} and
+##'   \code{\link{new.negativeBinomialStudy}} for the later study.
+##' @examples
+##' new.overdispersedPoisson(
+##'   grp1.overdispersion = 1.6, grp1.count = 27, grp1.time.at.risk = 97,
+##'   grp2.overdispersion = 1.6, grp2.count = 56, grp2.time.at.risk = 82
+##' )
 ##' @export new.overdispersedPoisson
 new.overdispersedPoisson <-
   function(grp1.overdispersion, grp1.count, grp1.time.at.risk,
@@ -156,7 +177,29 @@ setClass("overdispersedPoissonStudy",
 )
 
 
-## here's the factory function
+##' Define a later count study analysed as overdispersed Poisson
+##'
+##' The rate ratio is tested on the log scale using total event counts and
+##' quasi-Poisson variances. Success means a lower rate in group 1 (treatment). At
+##' least one of \code{significance} and \code{hurdle} must be given. The test
+##' cannot be applied if a simulated group has no events.
+##'
+##' @param duration Follow-up per patient, in the same time units as the initial
+##'   time at risk.
+##' @param grp1.size,grp2.size Number of patients in the treatment and control
+##'   groups.
+##' @param grp1.overdispersion,grp2.overdispersion Ratio of the variance of a count
+##'   to its mean, used in the test.
+##' @param significance Two-sided significance level.
+##' @param hurdle Value that the observed relative rate reduction,
+##'   \code{1 - rate1 / rate2}, must exceed.
+##' @return An object of class \code{overdispersedPoissonStudy}.
+##' @seealso \code{\link{new.overdispersedPoisson}} for the initial data.
+##' @examples
+##' new.overdispersedPoissonStudy(
+##'   duration = 1, grp1.size = 200, grp2.size = 200,
+##'   grp1.overdispersion = 1.6, grp2.overdispersion = 1.6, significance = 0.05
+##' )
 ##' @export new.overdispersedPoissonStudy
 new.overdispersedPoissonStudy <-
   function(duration, grp1.size, grp2.size,
@@ -274,6 +317,31 @@ setClass("negativeBinomialStudy",
   }
 )
 
+##' Define a later count study analysed by negative binomial regression
+##'
+##' Patient-level counts are simulated and a negative binomial model is fitted to
+##' each simulated study, so this is much slower than
+##' \code{\link{new.overdispersedPoissonStudy}}. Success means a lower rate in group
+##' 1 (treatment). At least one of \code{significance} and \code{hurdle} must be
+##' given.
+##'
+##' @param duration Follow-up per patient, in the same time units as the initial
+##'   time at risk.
+##' @param grp1.size,grp2.size Number of patients in the treatment and control
+##'   groups.
+##' @param overdispersion Negative binomial dispersion \code{k}: a count with mean
+##'   \code{mu} has variance \code{mu + k * mu^2}. This differs from the
+##'   overdispersion used by \code{\link{new.overdispersedPoisson}}.
+##' @param significance Two-sided significance level.
+##' @param hurdle Value that the estimated relative rate reduction,
+##'   \code{1 - rate1 / rate2}, must exceed.
+##' @return An object of class \code{negativeBinomialStudy}.
+##' @seealso \code{\link{new.overdispersedPoisson}} for the initial data.
+##' @examples
+##' new.negativeBinomialStudy(
+##'   duration = 1, grp1.size = 200, grp2.size = 200,
+##'   overdispersion = 0.8, significance = 0.05
+##' )
 ##' @export new.negativeBinomialStudy
 new.negativeBinomialStudy <-
   function(duration, grp1.size, grp2.size, overdispersion,

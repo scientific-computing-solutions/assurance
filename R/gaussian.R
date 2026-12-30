@@ -161,6 +161,22 @@ setMethod(
 )
 
 
+##' Initial data for a Gaussian endpoint
+##'
+##' Records the results of the initial study. Give either \code{sd}, assuming a
+##' common standard deviation, or both \code{sd1} and \code{sd2}.
+##'
+##' @param delta.mu Observed difference in means, signed so that positive values
+##'   favour treatment.
+##' @param m1,m2 Number of patients in each group of the initial study.
+##' @param sd Pooled standard deviation.
+##' @param sd1,sd2 Standard deviations in groups 1 and 2.
+##' @return An object holding the initial data, to pass to \code{\link{assurance}}
+##'   or \code{\link{assuranceTable}}.
+##' @seealso \code{\link{new.twoArm}} for the later study.
+##' @examples
+##' new.gaussian(delta.mu = 6, sd = 10, m1 = 50, m2 = 50)
+##' new.gaussian(delta.mu = 6, sd1 = 10, sd2 = 20, m1 = 50, m2 = 20)
 ##' @export new.gaussian
 new.gaussian <- function(delta.mu, m1, m2, sd = NULL, sd1 = NULL, sd2 = NULL) {
   stopifnot(m1 > 0 && m2 > 0)
@@ -189,6 +205,31 @@ new.gaussian <- function(delta.mu, m1, m2, sd = NULL, sd1 = NULL, sd2 = NULL) {
 }
 
 
+##' Initial data for multiple correlated Gaussian endpoints
+##'
+##' Records the results of the initial study. Group 1 is the control group and
+##' group 2 the treatment group. For each endpoint, success means that the treatment
+##' mean exceeds the control mean.
+##'
+##' @param ss.mat1,ss.mat2 Matrices of sums of squares and cross products about the
+##'   sample means, for control and treatment. These are the sample covariance
+##'   matrices multiplied by one less than the group size.
+##' @param mu1,mu2 Vectors of observed means for control and treatment, one element
+##'   per endpoint.
+##' @param m1,m2 Number of patients in the control and treatment groups of the
+##'   initial study.
+##' @return An object holding the initial data, to pass to
+##'   \code{\link{assurance.multiple.endpoints}}.
+##' @seealso \code{\link{new.twoArm}} for the later study.
+##' @examples
+##' initial.data <- new.mult.gaussian(
+##'   ss.mat1 = 99 * diag(2), ss.mat2 = 99 * diag(2),
+##'   mu1 = c(0, 0), mu2 = c(0.3, 0.2), m1 = 100, m2 = 100
+##' )
+##' later.study <- new.twoArm(study.size(total.size = 500),
+##'   significance = 0.05, m1 = 250, m2 = 250
+##' )
+##' assurance.multiple.endpoints(initial.data, later.study, 1000)
 ##' @export new.mult.gaussian
 new.mult.gaussian <- function(ss.mat1, ss.mat2, mu1, mu2, m1, m2) {
   stopifnot(m1 > 0 && m2 > 0)
